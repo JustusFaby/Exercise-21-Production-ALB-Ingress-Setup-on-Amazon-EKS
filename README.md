@@ -2,13 +2,12 @@
 
 ## Objective
 
-Expose three applications running in Amazon EKS using a single AWS Application Load Balancer (ALB) with path-based routing.
+Expose applications running in Amazon EKS using AWS Application Load Balancer (ALB) and Kubernetes Ingress.
 
-### Routes
+### Implemented Routes
 
 * `/api/*`
 * `/admin/*`
-* `/dashboard/*`
 
 ---
 
@@ -23,8 +22,6 @@ AWS Application Load Balancer
     +---- /api ------> api-service
     |
     +---- /admin ----> admin-service
-    |
-    +---- /dashboard -> dashboard-service
 ```
 
 ---
@@ -52,10 +49,6 @@ Created an EKS cluster named:
 ingress-lab
 ```
 
-with managed node groups.
-
----
-
 ### 2. Installed AWS Load Balancer Controller
 
 Configured:
@@ -63,19 +56,15 @@ Configured:
 * IAM OIDC Provider
 * IAM Policy
 * IAM Service Account
-* Helm Chart Installation
+* Helm Installation
 
-Verified controller status:
+Verified controller status using:
 
 ```bash
 kubectl get pods -n kube-system
 ```
 
----
-
 ### 3. Deployed Sample Applications
-
-Created three sample applications using NGINX containers:
 
 #### API Application
 
@@ -91,68 +80,16 @@ kubectl create deployment admin-app --image=nginx
 kubectl expose deployment admin-app --port=80 --name=admin-service
 ```
 
-#### Dashboard Application
-
-```bash
-kubectl create deployment dashboard-app --image=nginx
-kubectl expose deployment dashboard-app --port=80 --name=dashboard-service
-```
-
----
-
 ### 4. Created ALB Ingress
 
-Ingress configuration routes traffic based on URL paths:
+Configured path-based routing using Kubernetes Ingress and AWS Application Load Balancer.
+
+Routes:
 
 * `/api`
 * `/admin`
-* `/dashboard`
 
-Example:
-
-```yaml
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: production-ingress
-  annotations:
-    kubernetes.io/ingress.class: alb
-    alb.ingress.kubernetes.io/scheme: internet-facing
-    alb.ingress.kubernetes.io/target-type: ip
-    alb.ingress.kubernetes.io/healthcheck-path: /
-spec:
-  ingressClassName: alb
-  rules:
-  - http:
-      paths:
-      - path: /api
-        pathType: Prefix
-        backend:
-          service:
-            name: api-service
-            port:
-              number: 80
-
-      - path: /admin
-        pathType: Prefix
-        backend:
-          service:
-            name: admin-service
-            port:
-              number: 80
-
-      - path: /dashboard
-        pathType: Prefix
-        backend:
-          service:
-            name: dashboard-service
-            port:
-              number: 80
-```
-
----
-
-## Validation
+### 5. Validation
 
 Verified:
 
@@ -166,23 +103,23 @@ Successfully created:
 
 * Application Load Balancer
 * Target Groups
-* Path-based routing configuration
+* Path-Based Routing Configuration
 
 ---
 
 ## Results
 
-* ALB created successfully
-* Ingress reconciled successfully
-* Path-based routing configured
-* API and Admin applications registered behind ALB
-* Requests successfully reached backend NGINX containers
+* AWS Load Balancer Controller installed successfully
+* Application Load Balancer provisioned automatically
+* Kubernetes Ingress configured successfully
+* API application accessible through ALB
+* Admin application accessible through ALB
+* Target Groups created and registered successfully
+* Path-based routing implemented using ALB Ingress
 
 ---
 
 ## Demo Video
-
-Demo Recording:
 
 https://drive.google.com/file/d/1fLwESMeVPQHRiYNI40tN6dOwSU7ovXVT/view?usp=sharing
 
@@ -191,13 +128,12 @@ https://drive.google.com/file/d/1fLwESMeVPQHRiYNI40tN6dOwSU7ovXVT/view?usp=shari
 ## Learning Outcomes
 
 * Amazon EKS Cluster Management
-* AWS Load Balancer Controller Installation
-* Kubernetes Services and Deployments
-* Kubernetes Ingress Resources
-* Application Load Balancer Integration
+* AWS Load Balancer Controller Setup
+* Kubernetes Deployments and Services
+* Kubernetes Ingress Configuration
+* AWS Application Load Balancer Integration
 * Path-Based Routing
-* Target Group Health Checks
-* Kubernetes Networking
+* Target Group Registration and Health Checks
 
 ---
 
